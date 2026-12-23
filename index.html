@@ -1,0 +1,676 @@
+```html
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KRAVAVIY // крававий — Telegram Stars Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@400;500;600;700;800;900&family=Marck+Script&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       KRAVAVIY // крававий Design System & Midnight Indigo-Violet Theme
+       ========================================================================= */
+    :root {
+      --bg-primary: #090a18;
+      --bg-elevated: #12132b;
+      --bg-card: rgba(18, 19, 43, 0.9);
+      --accent-crimson: #ff3b6b;
+      --accent-gold: #f5c542;
+      --accent-violet: #7c4dff;
+      --text-main: #f5f6ff;
+      --text-muted: #9fa3c7;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      scroll-behavior: smooth;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 18% 6%, rgba(124, 77, 255, 0.22), transparent 44%),
+        radial-gradient(circle at 86% 12%, rgba(255, 59, 107, 0.19), transparent 46%),
+        radial-gradient(circle at 50% 88%, rgba(245, 197, 66, 0.09), transparent 52%),
+        linear-gradient(180deg, #090a18 0%, #0d0e22 52%, #090a18 100%);
+      color: var(--text-main);
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Ambient snow & ember particle canvas behind UI without blocking scroll */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-bottom: 92px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        max-width: 640px;
+      }
+    }
+
+    /* Split Brand Wordmark: KRAV (white) + AVIY (#ff3b6b) */
+    .brand-wordmark {
+      font-family: "Unbounded", "Inter", sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: baseline;
+      user-select: none;
+    }
+
+    .brand-krav {
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.16);
+    }
+
+    .brand-aviy {
+      color: var(--accent-crimson);
+      text-shadow: 0 0 18px rgba(255, 59, 107, 0.45);
+    }
+
+    .kravaviy-script-tag {
+      font-family: "Marck Script", "Cinzel Decorative", cursive;
+      color: #ff6b8b;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 14px rgba(255, 59, 107, 0.4);
+    }
+
+    .kravaviy-title-unbounded {
+      font-family: "Unbounded", "Inter", sans-serif;
+    }
+
+    /* Elevated card surface */
+    .card-surface {
+      background: linear-gradient(155deg, rgba(24, 26, 58, 0.92), rgba(13, 14, 34, 0.95));
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+    }
+
+    /* Interactive Game Card + Tactile Selection Ripple */
+    .game-card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 12px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 59, 107, 0.38);
+      box-shadow: 0 16px 36px rgba(124, 77, 255, 0.2), 0 0 0 1px rgba(255, 59, 107, 0.18);
+    }
+
+    .game-card:active,
+    .game-card.is-selecting {
+      transform: scale(0.965);
+      border-color: rgba(255, 59, 107, 0.72);
+    }
+
+    .select-ripple {
+      position: absolute;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle, rgba(255, 59, 107, 0.52) 0%, rgba(124, 77, 255, 0.28) 55%, transparent 75%);
+      animation: rippleBurst 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleBurst {
+      0% {
+        width: 18px;
+        height: 18px;
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(0.2);
+      }
+      100% {
+        width: 240px;
+        height: 240px;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.25);
+      }
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, #ff3b6b 0%, #d92658 55%, #7c4dff 135%);
+      color: #ffffff;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(255, 59, 107, 0.34);
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.07);
+      box-shadow: 0 10px 28px rgba(255, 59, 107, 0.48);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: rgba(31, 34, 72, 0.88);
+      color: #eef0ff;
+      font-weight: 700;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(45, 49, 102, 0.95);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary.is-active {
+      background: linear-gradient(135deg, rgba(255, 59, 107, 0.28), rgba(124, 77, 255, 0.28));
+      border-color: rgba(255, 59, 107, 0.72);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(255, 59, 107, 0.22);
+    }
+
+    /* Bottom Navigation Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 12, 29, 0.92);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bottom-dock-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    @media (min-width: 768px) {
+      .bottom-dock-inner {
+        max-width: 640px;
+      }
+    }
+
+    .nav-item-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #8f94bf;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .nav-item-btn.is-active {
+      color: #ffffff;
+      background: linear-gradient(180deg, rgba(255, 59, 107, 0.2), rgba(124, 77, 255, 0.14));
+      border-color: rgba(255, 59, 107, 0.42);
+      box-shadow: 0 6px 18px rgba(255, 59, 107, 0.18);
+    }
+
+    /* Multi-stage ~1.45s Crimson-Violet Portal Entrance Overlay */
+    #portalOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 59, 107, 0.34), rgba(124, 77, 255, 0.24) 42%, rgba(7, 8, 19, 0.96) 78%);
+      backdrop-filter: blur(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+
+    #portalOverlay.is-open {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .portal-ring-outer {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: conic-gradient(from 0deg, #ff3b6b, #7c4dff, #f5c542, #ff3b6b);
+      padding: 3px;
+      animation: portalSpin 1.45s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+      box-shadow: 0 0 55px rgba(255, 59, 107, 0.45), 0 0 90px rgba(124, 77, 255, 0.35);
+    }
+
+    .portal-ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 50% 40%, #1c1538 0%, #090a18 82%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      animation: portalPulseScale 1.45s ease-in-out forwards;
+    }
+
+    @keyframes portalSpin {
+      0% {
+        transform: scale(0.55) rotate(-65deg);
+      }
+      55% {
+        transform: scale(1.06) rotate(120deg);
+      }
+      100% {
+        transform: scale(1.18) rotate(210deg);
+      }
+    }
+
+    @keyframes portalPulseScale {
+      0% {
+        transform: scale(0.84);
+        filter: brightness(0.75);
+      }
+      50% {
+        transform: scale(1.02);
+        filter: brightness(1.18);
+      }
+      100% {
+        transform: scale(1.08);
+        filter: brightness(1.05);
+      }
+    }
+
+    /* ~4.2s Case Reel Strip & Suspense Effects */
+    .case-reel-viewport {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #0d0f25 0%, #16183b 50%, #0d0f25 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 14px 0;
+    }
+
+    .case-reel-center-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #f5c542, #ff3b6b, #f5c542);
+      box-shadow: 0 0 18px rgba(255, 59, 107, 0.9);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .case-scan-beam {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 35%, rgba(255, 59, 107, 0.22) 50%, transparent 65%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .case-reel-viewport.is-spinning .case-scan-beam {
+      opacity: 1;
+      animation: caseScanPulse 0.75s linear infinite;
+    }
+
+    @keyframes caseScanPulse {
+      0% {
+        transform: translateX(-65%);
+      }
+      100% {
+        transform: translateX(65%);
+      }
+    }
+
+    .case-reel-viewport.is-locked {
+      animation: caseLockBurst 0.55s ease-out;
+      border-color: rgba(245, 197, 66, 0.85);
+      box-shadow: 0 0 34px rgba(255, 59, 107, 0.45), 0 0 48px rgba(245, 197, 66, 0.28);
+    }
+
+    @keyframes caseLockBurst {
+      0% {
+        transform: scale(1);
+      }
+      35% {
+        transform: scale(1.022);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .case-reel-track {
+      display: flex;
+      gap: 10px;
+      padding: 0 12px;
+      will-change: transform;
+    }
+
+    .case-reel-card {
+      width: 104px;
+      min-width: 104px;
+      border-radius: 16px;
+      padding: 10px 8px;
+      background: rgba(25, 28, 66, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .case-reel-card.is-winner {
+      transform: scale(1.06);
+      border-color: #f5c542;
+      box-shadow: 0 0 24px rgba(245, 197, 66, 0.55), 0 0 36px rgba(255, 59, 107, 0.4);
+      background: linear-gradient(160deg, rgba(255, 59, 107, 0.28), rgba(245, 197, 66, 0.2));
+    }
+
+    /* Multi-Stage ⚡ Апгрейд Animation & Energy Effects */
+    .upgrade-stage-ring {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      border-radius: 9999px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, box-shadow 0.3s ease;
+    }
+
+    .upgrade-stage-ring.is-charging {
+      animation: upgradeChargePulse 0.42s ease-in-out infinite alternate;
+      box-shadow: 0 0 38px rgba(255, 59, 107, 0.55), 0 0 64px rgba(124, 77, 255, 0.38);
+    }
+
+    .upgrade-stage-ring.is-success-flash {
+      animation: upgradeBurstSuccess 0.65s ease-out;
+      box-shadow: 0 0 48px rgba(52, 211, 153, 0.65), 0 0 72px rgba(245, 197, 66, 0.42);
+    }
+
+    .upgrade-stage-ring.is-fail-flash {
+      animation: upgradeBurstFail 0.55s ease-out;
+      box-shadow: 0 0 46px rgba(255, 59, 107, 0.72);
+    }
+
+    @keyframes upgradeChargePulse {
+      0% {
+        transform: scale(0.97);
+        filter: brightness(0.96);
+      }
+      100% {
+        transform: scale(1.035);
+        filter: brightness(1.22);
+      }
+    }
+
+    @keyframes upgradeBurstSuccess {
+      0% {
+        transform: scale(1.06);
+      }
+      50% {
+        transform: scale(0.96);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes upgradeBurstFail {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      22% {
+        transform: translateX(-7px);
+      }
+      45% {
+        transform: translateX(7px);
+      }
+      70% {
+        transform: translateX(-4px);
+      }
+    }
+
+    .upgrade-charge-bar {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .upgrade-charge-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7c4dff, #ff3b6b, #f5c542);
+      transition: width 0.08s linear;
+    }
+
+    /* Rarity badges */
+    .rarity-common { border-color: rgba(148, 163, 184, 0.35); color: #cbd5e1; }
+    .rarity-rare { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+    .rarity-epic { border-color: rgba(192, 132, 252, 0.55); color: #d8b4fe; }
+    .rarity-mythic { border-color: rgba(245, 197, 66, 0.72); color: #fde047; }
+
+    /* Modal Backdrop */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(5, 6, 15, 0.78);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+    }
+
+    .screen-enter {
+      animation: screenFadeIn 0.26s ease-out;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle ambient snow & crimson/gold ember canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- ~1.45s Multi-Stage Portal Entrance Overlay -->
+  <div id="portalOverlay" role="status" aria-live="polite">
+    <div class="portal-ring-outer">
+      <div class="portal-ring-inner">
+        <div id="portalIcon" class="text-4xl mb-1.5">⚡</div>
+        <div class="brand-wordmark text-xl">
+          <span class="brand-krav">KRAV</span><span class="brand-aviy">AVIY</span>
+        </div>
+        <div class="kravaviy-script-tag text-base mt-0.5">крававий</div>
+        <div id="portalGameTitle" class="kravaviy-title-unbounded text-xs font-extrabold text-amber-300 mt-2 tracking-wide">
+          Апгрейд
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Mini App Shell -->
+  <div class="app-shell px-3.5 pt-3">
+    <!-- Top Bar: Split KRAVAVIY + Arc + крававий + 758 Pill + Stars + Mute + Side Circular Photo Avatar -->
+    <header class="card-surface px-3 py-2.5 mb-3 flex items-center justify-between gap-2">
+      <div class="flex flex-col min-w-0">
+        <button
+          type="button"
+          class="text-left bg-transparent border-0 p-0 cursor-pointer flex flex-col items-start"
+          onclick="SFX.click(); goHome();"
+          aria-label="KRAVAVIY крававий головна"
+        >
+          <span class="brand-wordmark text-base sm:text-lg">
+            <span class="brand-krav">KRAV</span><span class="brand-aviy">AVIY</span>
+          </span>
+          <!-- Yellow-to-crimson curved underline SVG arc -->
+          <svg width="92" height="8" viewBox="0 0 92 8" fill="none" class="mt-0.5" aria-hidden="true">
+            <defs>
+              <linearGradient id="kravArcGrad" x1="0" y1="4" x2="92" y2="4" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f5c542" />
+                <stop offset="52%" stop-color="#ff7a45" />
+                <stop offset="100%" stop-color="#ff3b6b" />
+              </linearGradient>
+            </defs>
+            <path d="M2 6.2C26 1.5 66 1.5 90 6.2" stroke="url(#kravArcGrad)" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <span class="kravaviy-script-tag text-[11px] leading-none mt-1">крававий</span>
+      </div>
+
+      <!-- Right Controls: 758 Counter Pill + Stars Balance + Mute + Side Circular Avatar -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          class="btn-secondary px-2.5 py-1.5 flex items-center gap-1.5 text-xs"
+          onclick="SFX.click(); openOverlayModal('tournamentModal')"
+          title="Онлайн та VIP-турнір крававий"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+          <span id="onlineCounterLabel" class="font-extrabold text-white">758</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn-secondary px-2.5 py-1.5 flex items-center gap-1 text-xs"
+          onclick="SFX.click(); openOverlayModal('topupSheetModal')"
+          title="Поповнити Telegram Stars ⭐"
+        >
+          <span id="headerBalance" class="font-black text-[#f5c542]">5 000</span>
+          <span>⭐</span>
+          <span class="text-[#ff6b8b] font-black">+</span>
+        </button>
+
+        <button
+          type="button"
+          id="muteToggleBtn"
+          class="btn-secondary w-8 h-8 flex items-center justify-center text-sm"
+          onclick="toggleMute()"
+          aria-label="Увімкнути або вимкнути звук"
+          title="Звук"
+        >
+          🔊
+        </button>
+
+        <!-- Clean Circular Photo Avatar placed to the side so it never covers any game title -->
+        <button
+          type="button"
+          class="w-9 h-9 rounded-full overflow-hidden border-2 border-[#ff3b6b]/70 shadow-md shrink-0 cursor-pointer bg-[#1b1d42] p-0"
+          onclick="SFX.click(); switchTab('profile')"
+          aria-label="Відкрити профіль"
+          title="Профіль та подарунки"
+        >
+          <img
+            id="headerAvatarImg"
+            src=""
+            alt="Аватар гравця"
+            class="w-full h-full object-cover block"
+          />
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic View Mount -->
+    <main id="appMount"></main>
+  </div>
+
+  <!-- Bottom 5-Tab Navigation Dock -->
+  <nav class="bottom-dock" aria-label="Головна навігація">
+    <div class="bottom-dock-inner">
+      <button type="button" id="nav-games" class="nav-item-btn" onclick="SFX.click(); switchTab('games')">
+        <span class="text-base leading-none">🎮</span>
+        <span>Ігри</span>
+      </button>
+      <button type="button" id="nav-cases" class="nav-item-btn" onclick="SFX.click(); switchTab('cases')">
+        <span class="text-base leading-none">📦</span>
+        <span>Кейси</span>
+      </button>
+      <
